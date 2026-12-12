@@ -156,9 +156,10 @@ aside,#rotate,#load{display:grid;place-items:center;background:#0f0c29a8;backdro
 #menu .menuButtons{width:62%;min-width:min(96%,265px);max-width:382px;gap:15px}
 #saved{font-size:clamp(12px,1vw,17px);max-width:98%;line-height:1.3;letter-spacing:.045em}
 #results .endButtons,#results #proceed{width:min(96%,364px)}
-#results #proceed{font-size:clamp(17px,1.48vw,22px);padding:12px}
+#results #proceed{font-size:clamp(17px,1.48vw,22px);padding:12px;white-space:normal;text-wrap:balance}
+#results #award,#results #resultTag{text-wrap:balance}
 #results #winTitle{font-size:clamp(30px,4.45vw,74px)}
-#sheet[data-view=chapters]{width:min(92vw,895px);padding:0;border:0;background:#191835}
+#sheet[data-view=chapters]{width:min(100%,92vw,895px);max-height:calc(100vh - var(--top) - var(--bottom));max-height:calc(100dvh - var(--top) - var(--bottom));padding:0;border:0;background:#191835}
 #sheet[data-view=chapters] .close{z-index:3;right:15px;top:15px;width:40px}
 .atlas{display:grid;grid-template-columns:46% 54%;min-height:435px}
 .keyArt{position:relative;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;overflow:hidden}
@@ -186,28 +187,28 @@ aside,#rotate,#load{display:grid;place-items:center;background:#0f0c29a8;backdro
  #menu .sideButtons .soft,#results .endButtons .soft{min-height:39px;font-size:15px;padding:7px 2px}
  #results .endButtons{max-width:290px}
  #results #proceed{padding:8px 7px;font-size:17px;max-width:290px}
- #results #winTitle{font-size:clamp(23px,8.9vh,40px);margin:5px 0}
+ #results #winTitle{font-size:clamp(21px,min(8.9vh,4.9vw),40px);margin:5px 0}
  #results #resultTag{font-size:11px}
- #sheet[data-view=chapters]{width:min(95vw,790px);border-radius:20px}
+ #sheet[data-view=chapters]{width:min(100%,95vw,790px);border-radius:20px}
  .atlas{grid-template-columns:40% 60%;min-height:clamp(245px,78vh,362px)}
  .worldType{padding:16px}
  #sheet .worldType h2{font-size:clamp(27px,4.58vw,42px)}
  #sheet .worldType p{font-size:13px}
- .routes{padding:16px;gap:8px}
+ .routes{padding:22px 16px 14px;gap:8px}
  #sheet .atlas .cap{font-size:11px}
  #sheet .routes>.cap{margin:0 0 5px}
  #sheet .routes button:not(.close),.routeLocked{min-height:clamp(49px,15vh,68px);padding:6px 11px;gap:10px;border-radius:11px}
  .stageInfo{gap:4px}.stageInfo strong{font-size:18px}.stageNo{font-size:14px}.stageInfo small{font-size:12px}
  .prize{margin-top:3px;font-size:12px}
- #sheet[data-view=chapters] .close{width:34px;top:4px;right:7px;font-size:13px}
+ #sheet[data-view=chapters] .close{width:40px;top:4px;right:7px;font-size:14px}
  .turn{top:10px;left:10px}
- #sheet .turn button:not(.close){height:38px;width:38px}
+ #sheet .turn button:not(.close){height:42px;width:42px}
 }
 @media(max-aspect-ratio:94/100){
  #menu .menuButtons{width:min(85%,330px);gap:10px}
  #menu .sideButtons .soft,#results .endButtons .soft{font-size:16px}
  #pick{bottom:calc(var(--bottom) + 142px)}
- #sheet[data-view=chapters]{width:min(96vw,500px)}
+ #sheet[data-view=chapters]{width:min(100%,96vw,500px)}
  .atlas{display:flex;flex-direction:column;min-height:0}
  .keyArt{min-height:min(31vh,255px)}
  .turn{left:15px;top:15px}.worldType{padding:14px 19px}
@@ -217,6 +218,10 @@ aside,#rotate,#load{display:grid;place-items:center;background:#0f0c29a8;backdro
  #sheet .routes button:not(.close),.routeLocked{min-height:60px;padding:10px 13px;gap:12px}
  .stageInfo strong{font-size:20px}.stageInfo small,.prize{font-size:12px}
  #results .endButtons,#results #proceed{width:min(85%,325px)}
+ #results #numbers b{font-size:clamp(22px,min(4.2vh,8vw),46px)}
+ #results #numbers{gap:clamp(12px,4vw,22px)}
+ #results #resultTag{max-width:95%;font-size:clamp(11px,3.25vw,13px);letter-spacing:.11em}
+ #results #award{max-width:min(93%,380px);font-size:clamp(13px,3.85vw,16px)}
 }
 @media(max-height:735px) and (orientation:portrait){#pick{bottom:calc(var(--bottom) + 115px)}#results #winTitle{font-size:26px}}
 @media(max-height:355px) and (orientation:landscape){
@@ -225,6 +230,32 @@ aside,#rotate,#load{display:grid;place-items:center;background:#0f0c29a8;backdro
  #results .endButtons .soft,#menu .sideButtons .soft{font-size:14px}
  #results #award{font-size:12px;margin:3px auto}#results #numbers{margin:4px 0}
  #results #proceed{margin-top:5px;font-size:15px}
+}
+/* Keep the chapter award, next stage and both secondary actions together
+   when a short screen or browser chrome leaves little room. */
+@media(orientation:landscape) and (max-height:420px){
+ #results{top:50%;left:max(4%,env(safe-area-inset-left));max-height:calc(100% - var(--top) - var(--bottom));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:3px 0 7px}
+ #results>*{flex-shrink:0;touch-action:pan-y}
+ #results button{touch-action:manipulation}
+ #results #resultTag{letter-spacing:.085em}
+ #results #numbers{gap:clamp(9px,2.8vw,20px)}
+ #results #numbers .cap{font-size:11px;letter-spacing:.1em}
+ #results #numbers b{font-size:clamp(19px,4.2vw,24px)}
+ #results #proceed,#results .endButtons .soft{min-height:42px}
+}
+@media(orientation:portrait) and (max-width:375px),(orientation:landscape) and (max-width:550px){
+ #results #resultTag{letter-spacing:.035em}
+ #sheet .routes button:not(.close),.routeLocked{padding:7px 10px;gap:8px}
+ .stageInfo strong{font-size:17px}.stageInfo{gap:4px}.stageNo{font-size:14px}
+ .routes{padding-inline:11px;gap:7px}
+ #sheet .routes .icon{width:17px;height:17px}
+}
+@media(orientation:portrait) and (max-height:640px){
+ .keyArt{min-height:min(35vh,183px)}
+ #sheet .worldType h2{font-size:27px}
+ .routes{padding-block:12px 16px}
+ #sheet .routes button:not(.close),.routeLocked{min-height:55px}
+ .prize{margin-top:2px}
 }
 /* A brief iris opens around the player. Keep steering and the HUD live. */
 #entrance{pointer-events:none;position:fixed;left:50%;top:56%;width:25vmax;height:25vmax;border-radius:50%;border:.38vmax solid currentColor;box-shadow:0 0 1vmax currentColor,0 0 0 180vmax #15122e;animation:riftIris .64s cubic-bezier(.34,.04,.22,.98) forwards}
@@ -87450,7 +87481,7 @@ function createWorld(){
 // The lens has no velocity, heading or sprint inputs. The tracking window
 // absorbs small taps and the spring follows sustained travel without banking.
 function createCameraTrack(){
- const axes=['x','y','z','wide','arena'];
+ const axes=['x','y','z','bias','wide','arena'];
  const a={},v={},out={};
  let ground=0;
  function reset(p){
@@ -87462,8 +87493,40 @@ function createCameraTrack(){
    const d=a[k]-to,b=v[k]+d*rate,q=Math.exp(-h*rate);
    a[k]=to+(d+b*h)*q;v[k]=(v[k]-b*rate*h)*q
  }
+ // On phones the launch ledge and the return landing can be a screen
+ // apart. Frame the pair as one composition across the whole jump, using
+ // their authored centres so a moving platform cannot tug on the camera.
+ function detourX(g,d,A,frameDt){
+   let x=a.x;
+   const narrow=A<.94?1:smooth((1.73-A)/.58);
+   if(!narrow)return x;
+   if(!g.stage){
+     const train=smooth((14-abs(d-129))/8);
+     return mix(x,clamp(2.85,x-4.25,x+4.25),train*narrow)
+   }
+   const c=g.course;
+   for(const trail of c.trails){
+     const depth=max(trail.at-d,d-trail.exit,0);
+     if(depth>=14)continue;
+     const origin=c.platforms[trail.main].ox;
+     const side=Math.sign(trail.edge),across=(a.x-origin)*side;
+     const twin=trail.kind==='switch'&&c.trails.some(q=>q!==trail&&q.main===trail.main);
+     if(twin&&across<=0)continue;
+     const end=c.platforms[trail.via[trail.via.length-1]].ox;
+     const start=c.platforms[trail.via[0]].ox;
+     const back=smooth((d-trail.exit+5)/5);
+     const aim=mix(start,end,back);
+     const focus=mix(origin+trail.edge,aim,mix(.81,.58,back));
+     const weight=narrow*smooth(1-depth/14);
+     const lead=twin?across*1.47:1.62+across*1.04;
+     const framed=origin+side*min(lead,(focus-origin)*side);
+     x=mix(x,framed,weight)
+   }
+   spring('bias',x-a.x,19,frameDt);
+   return clamp(a.x+a.bias,g.p.x-3.8,g.p.x+3.8)
+ }
  function step(g,home,dt,A){
-   const p=g.p,portrait=A<.94,zoom=portrait?mix(1.35,1.78,smooth((.74-A)/.18)):1;
+   const p=g.p,portrait=A<.94,zoom=portrait?clamp(.91/A,1.35,2.13):max(1,1.315/A);
    if(p.grounded)ground=p.y;
    const targetX=p.x-clamp(p.x-a.x,portrait?-.16:-.58,portrait?.16:.58);
    const targetZ=p.z-clamp(p.z-a.z,-.26,.26);
@@ -87479,7 +87542,10 @@ function createCameraTrack(){
    const h=(home?5.55:5.38+1.5*a.wide)*zoom;
    const back=(home?6.6:7.82+1.92*a.wide)*zoom;
    const at=home?1.4:2.23;
-   out.x=mix(a.x,portrait?a.x*.68:a.x*.26,arena);
+   let framing=a.x;
+   if(A<1.73&&!home&&arena<1)framing=detourX(g,d,A,dt);
+   else a.bias=v.bias=0;
+   out.x=mix(framing,portrait?a.x*.68:a.x*.26,arena);
    out.z=mix(a.z+back, -264+(a.z+275)*.29,arena);
    out.y=mix(a.y+h,17.65*span,arena);
    out.tz=mix(a.z-at,-275+(a.z+275)*.29,arena);
@@ -87594,7 +87660,7 @@ function availableOutfits(r){
 }
 function openProgress(){
  const key='afterglow.riftbound.career.1';
- let db=null,revision=0,local=false,changed=false;
+ let db=null,local=false,changed=false;
  const empty=()=>({v:1,stage:0,sigil:'',updated:0,id:'marcel',sound:true,reduced:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,graphics:'Auto',saves:{},records:{},outfits:{},seen:false});
  const data=empty();
  function parse(raw){
@@ -87623,16 +87689,67 @@ function openProgress(){
   a.sigil=earned.find(s=>s.id===raw.sigil)?.id||(raw.sigil==='none'?'none':earned[0]?.id||'');
   a.updated=raw.updated;return a
  }
- try{const a=parse(JSON.parse(localStorage.getItem(key)));if(a)Object.assign(data,a);localStorage.setItem(key,JSON.stringify(data));local=true}catch{}
+ // The simulation replaces a checkpoint or a record as a whole. Keep the
+ // last values this tab saw separate from the latest values on the device.
+ const copy=c=>({...c,saves:{...c.saves},records:{...c.records},outfits:{...c.outfits}});
+ const protectedRuns=new Set();
+ function newer(head){
+  try{
+   const raw=JSON.parse(localStorage.getItem(key));
+   if(!head||raw?.updated>head.updated)return parse(raw)||head
+  }catch{}
+  return head
+ }
+ function cache(value){
+  try{localStorage.setItem(key,JSON.stringify(value));local=true}catch{local=false}
+ }
+ Object.assign(data,newer(null));
+ const initial=copy(data);
+ let before=initial,stored=copy(data);
+ cache(stored);
  function mirror(){
   if(!db)return;
-  try{const tx=db.transaction('runs','readwrite');tx.objectStore('runs').put(data,'latest');tx.onabort=()=>{db=null}}catch{db=null}
+  try{const tx=db.transaction('runs','readwrite');tx.objectStore('runs').put(stored,'latest');tx.onabort=()=>{db=null}}catch{db=null}
  }
- function save(){
-  changed=true;data.updated=max(Date.now(),data.updated+1);revision++;
-  try{localStorage.setItem(key,JSON.stringify(data));local=true}catch{local=false}
-  mirror()
+ function merge(peer,prior=before){
+  const next=copy(peer);
+  // A background tab changing its sound must not also replace the foreground
+  // tab's chosen hero or chapter. Keep the live actor in this tab unchanged.
+  for(const k of ['stage','id','sound','reduced','graphics','sigil','seen'])
+   if(data[k]!==prior[k])next[k]=data[k];
+  for(const id of roster)if(data.outfits[id]!==prior.outfits[id])next.outfits[id]=data.outfits[id];
+  for(const [id,r] of Object.entries(data.records)){
+   const old=peer.records[id],added=r.clears-(prior.records[id]?.clears||0);
+   if(added>0){delete next.saves[id];protectedRuns.delete(id)}
+   if(!old)next.records[id]=r;
+   else if(added>0)next.records[id]={time:min(old.time,r.time),clears:old.clears+added,
+    perfect:old.perfect||r.perfect,relics:max(old.relics,r.relics),shards:max(old.shards,r.shards)}
+  }
+  for(const [id,run] of Object.entries(data.saves)){
+   const other=peer.saves[id];
+   const cleared=(peer.records[id]?.clears||0)>(prior.records[id]?.clears||0);
+   const ahead=other&&(other.cp>run.cp||other.cp===run.cp&&
+     (other.taken.length>run.taken.length||other.taken.length===run.taken.length&&other.time>run.time));
+   // Once a different tab has finished this exact run, an automatic save or
+   // pagehide from the old tab must never recreate the deleted checkpoint.
+   if(cleared||other!==prior.saves[id]&&ahead)protectedRuns.add(id);
+   else if(run!==prior.saves[id]&&(!run.time||other&&!ahead))protectedRuns.delete(id);
+   if(run!==prior.saves[id]&&!protectedRuns.has(id)){
+    next.saves[id]=run;
+    if(!run.time&&id===levelKey(data.id,data.stage)){next.stage=data.stage;next.id=data.id}
+   }
+  }
+  return next
  }
+ function persist(peer,prior=before){
+  const next=merge(peer,prior);
+  changed=true;next.updated=max(Date.now(),peer.updated+1,stored.updated+1);
+  stored=next;
+  Object.assign(data,{updated:next.updated,records:{...next.records},saves:{...next.saves}});
+  before=copy(data);
+  cache(stored);mirror()
+ }
+ function save(){persist(newer(stored))}
  const ready=new Promise(resolve=>{
   try{
    const req=indexedDB.open(key,1);
@@ -87641,9 +87758,18 @@ function openProgress(){
     db=req.result;db.onversionchange=()=>{db.close();db=null};
     const read=db.transaction('runs').objectStore('runs').get('latest');
     read.onsuccess=()=>{
-     const a=parse(read.result);
-     if(!changed&&a&&a.updated>data.updated)Object.assign(data,a);
-     else if(!a||data.updated>a.updated)mirror();
+     const a=parse(read.result),disk=newer(stored);
+     const best=a&&a.updated>disk.updated?a:disk;
+     // The game may open before a slow database read completes. Apply any
+     // actions since launch to that profile instead of erasing its progress.
+     if(changed&&a&&a.updated>initial.updated){
+      persist(a,initial);resolve();return
+     }
+     if(!changed&&best.updated>data.updated){
+      Object.assign(data,copy(best));before=copy(data);stored=best;
+      cache(stored)
+     }
+     if(!a||stored.updated>a.updated)mirror();
      resolve()
     };read.onerror=()=>resolve()
    };
@@ -88621,6 +88747,7 @@ function makeBrowserAudit(g,renderer){
   if(Math.abs(rect.width-innerWidth)>2||Math.abs(rect.height-innerHeight)>2)issue('Canvas size mismatch');
   if(g.won){
    for(const id of ['again','toHub','sound','options','full'])add(id,el(id),true);
+   if(!el('proceed').hidden)add('proceed',el('proceed'),true);
    add('award');add('numbers');
    if(!el('numbers').textContent.includes(g.shards+'/'+g.course.total))issue('Result count mismatch');
    return
@@ -88687,8 +88814,11 @@ function makeBrowserAudit(g,renderer){
 async function launch(){
  const params=new URLSearchParams(location.search);
  const verify=params.get('verify')==='1',demo=verify||params.get('replay')==='city',inspect=demo||params.has('profile'),bench=demo&&params.has('fast');
- const previewStage=clamp((Number(params.get('level'))|0)-1,0,campaign.length-1);
- const prefs=demo?{data:{stage:previewStage,id:roster.includes(params.get('hero'))?params.get('hero'):'marcel',graphics:'Auto',sound:false,reduced:false,saves:{},records:{},outfits:{}},save(){},durable:false}:openProgress();
+ // Both manual input checks and a full campaign replay must leave the
+ // player's progress untouched, including when closing a suspended tab.
+ const tour=verify&&params.has('tour'),manual=params.has('profile')&&params.has('trial');
+ const previewStage=tour||manual?0:clamp((Number(params.get('level'))|0)-1,0,campaign.length-1);
+ const prefs=demo||manual?{data:{stage:previewStage,id:roster.includes(params.get('hero'))?params.get('hero'):'marcel',graphics:'Auto',sound:false,reduced:false,saves:{},records:{},outfits:{}},save(){},durable:false}:openProgress();
  const score=createScore(),world=createWorld();
  let pilot=null;
  if(prefs.ready)await Promise.race([prefs.ready,new Promise(r=>setTimeout(r,450))]);
@@ -88725,7 +88855,7 @@ async function launch(){
    if(demo)pilot=career.stage?createRoutePilot(career.stage):createPilot();
    g=createRun(career.id,career.saves[key],false,career.stage);save();score.fx('start')
   }else if(name==='win'){
-   if(!demo){
+   if(!demo||tour){
     const before=trackSigils(career);
     completeStage(career,g);
     const added=trackSigils(career).filter((s,i)=>s.owned&&!before[i].owned);
@@ -88782,7 +88912,7 @@ async function launch(){
   if(mode==='hub'&&n==='enter')n='use';
   ui.action(n)
  });
- api={change,startLevel,equip,demo,run:()=>g,mode:()=>mode,select,pad:()=>controls.gamepad,career,prefs,wake,suspend,fullscreen,resize,recover,
+ api={change,startLevel,equip,demo:demo&&!tour,run:()=>g,mode:()=>mode,select,pad:()=>controls.gamepad,career,prefs,wake,suspend,fullscreen,resize,recover,
   toggle:()=>{career.sound=!career.sound;prefs.save();sound()},
   portrait:()=>{allowPortrait=true;orientationCheck()}};
  ui=interfaceFor(api);
