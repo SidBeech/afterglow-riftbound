@@ -83910,13 +83910,14 @@ function createWorld(){
  const defs=cityRoute(),roofs=createRoofs(world,defs.platforms),props=buildProps(world,defs);
  const station=createStation(world),heroes=new Map(),shadow=contactShadow(scene),marker=flatDisc(scene,.32,.36,0xcfff40,.97);
  const drift=createDrift(),fracture=fractureEffects(world),landmarks=typeof createLandmarks==='function'?createLandmarks(world):null;
+ const track=createCameraTrack();
  const vfx=createVFX(),lens=createLens(),point=new V();
- let oldMode='',mx=0,my=0,mz=0,ground=0,blend=0,shake=0,opening=0,id='',swap=0,reverse=0;
+ let oldMode='',blend=0,shake=0,opening=0,id='',swap=0;
  const day=new T.Color(0xfff6fc),night=new T.Color(0xb7a2ff),key=new T.Color(0xffdda9),cool=new T.Color(0xfa8dff);
  function event(e,p,reduced){
   vfx.burst(e,p,reduced);
-  if(!reduced)shake=max(shake,({smash:.13,hit:.14,hurt:.13,collapse:.11,break:.056,land:.027,pulse:.11,shift:.059})[e.name]||0)
-  if(e.name==='respawn')oldMode=''
+  if(!reduced)shake=max(shake,({smash:.044,hit:.04,hurt:.055,collapse:.04,pulse:.029,shift:.02})[e.name]||0)
+  if(e.name==='respawn'){track.reset(p);shake=opening=0}
  }
  function draw(g,mode,dt,t,q=2,reduced=false,render=true){
   const p=g.p,home=mode==='hub',title=mode==='title',won=mode==='win',changed=oldMode!==mode,A=cam.aspect,portrait=A<.94;
@@ -83933,8 +83934,8 @@ function createWorld(){
   const actor=heroes.get(id);
   swap=max(0,swap-dt);shake=max(0,shake-dt*.36);
   p.reducedMotion=reduced;
-  if(changed){reverse=0;blend=p.phase;mx=p.x;my=ground=p.y;mz=p.z;opening=mode==='play'&&!reduced?1:0;oldMode=mode}
-  if(p.grounded)ground=p.y;
+  if(changed){blend=p.phase;track.reset(p);shake=0;opening=mode==='play'&&!reduced?1:0;oldMode=mode}
+
   blend=follow(blend,p.phase,reduced?22:11,dt);
   const wave=reduced?0:sin(pi*p.shift/.56);
   if(title||won){
@@ -83950,30 +83951,18 @@ function createWorld(){
    marker.visible=false
   }else{
    if(cam.view?.enabled)cam.clearViewOffset();
-   const arena=smooth((-p.z-254)/13),relay=smooth((10-abs(p.z+150))/5);
-   const lost=p.y<ground-.5&&!p.grounded, altitude=lost?ground:mix(ground,p.y,p.grounded?1:.45);
-   mx=follow(mx,p.x,14,dt);my=follow(my,altitude,11,dt);mz=follow(mz,p.z,18,dt);
-   const jump=max(0,p.y-ground),lean=clamp(p.vx/10,-1,1);
-   // Give the return jump as much room as the outbound leap.
-   reverse=follow(reverse,clamp(p.vz/6),p.vz>0?5:2.9,dt);
-   const sidestep=max(smooth((abs(p.x)-3)/4),smooth((17-abs(p.z+126))/7))*(1-arena);
-   const start=opening;opening=max(0,opening-dt*.88);
-   const lead=smooth(start),zoom=portrait?1.35:1;
+   const view=track.step(g,home,dt,A);
+   const start=opening;opening=max(0,opening-dt*.98);
+   const lead=smooth(start);
    const drone=g.boss.state==='intro'&&!reduced?sin(pi*g.boss.progress)**2:0;
-   const h=(home?5.8:4.59+arena*5+max(relay*2.25,sidestep*1.7)+reverse*1.55)+jump*.38+lead*3.25;
-   const back=(home?6.3:6.63+arena*1.75+max(relay*2.25,sidestep*1.55)+reverse*1.1)+lead*3;
-   const forward=clamp(-p.vz/9,-1,1);
-   cam.position.set(mx-lean*.62+lead*3.7+drone*2.9,my+h*zoom+shake*sin(t*97),mz+back*zoom-drone*1.62);
-   point.set(mx+lean*1.2+shake*cos(t*86),my+.83+drone*1.13,mz-(home?1.5:2.55)-forward*.91);
-   point.z+=reverse*2.47;
-   point.z=mix(point.z,clamp(-276,mz-2.6,mz+5),arena*.78);
-   point.x=mix(point.x,point.x*.56,arena*.56);
+   cam.position.set(view.x+lead*2.3,view.y+lead*2+shake*sin(t*97),view.z+lead*2);
+   point.set(view.x+shake*cos(t*86),view.ty,view.tz);
    if(drone>0){
-    point.lerp(new V(0,5.8,-277),drone*.84);
-    cam.position.lerp(new V(4.4,7.75,-268.3),drone*.87)
+    point.lerp(new V(0,5.8,-277),drone*.82);
+    cam.position.lerp(new V(4.4,7.75,-268.3),drone*.78)
    }
-   cam.lookAt(point);cam.rotateZ(reduced?0:lean*-.022+wave*.043*(p.phase?1:-1));
-   cam.fov=(portrait?68:55.5)+smooth(p.speed/11)*(reduced?0:3.1)+wave*7+min(1,p.dash*10)*6;
+   cam.lookAt(point);
+   cam.fov=(portrait?68:57)+wave*3.5;
    actor.root.position.set(p.x,p.y,p.z);actor.root.rotation.y=p.yaw;
    const floor=p.shadow??(p.grounded?p.y:null);shadow.visible=floor!==null;
    marker.visible=shadow.visible&&!p.grounded&&p.y>floor+.18;
@@ -83995,6 +83984,48 @@ function createWorld(){
   if(render){renderer.info.reset();lens(p,reduced,q)}
  }
  return {draw,event}
+}
+
+// The lens has no velocity, heading or sprint inputs. The tracking window
+// absorbs small taps and the spring follows sustained travel without banking.
+function createCameraTrack(){
+ const axes=['x','y','z','wide','arena'];
+ const a={},v={},out={};
+ let ground=0;
+ function reset(p){
+   for(const k of axes){a[k]=p[k]||0;v[k]=0}
+   ground=p.y;
+   a.arena=smooth((-p.z-248)/17)
+ }
+ function spring(k,to,rate,h){
+   const d=a[k]-to,b=v[k]+d*rate,q=Math.exp(-h*rate);
+   a[k]=to+(d+b*h)*q;v[k]=(v[k]-b*rate*h)*q
+ }
+ function step(g,home,dt,A){
+   const p=g.p,portrait=A<.94,zoom=portrait?1.35:1;
+   if(p.grounded)ground=p.y;
+   const targetX=p.x-clamp(p.x-a.x,portrait?-.16:-.58,portrait?.16:.58);
+   const targetZ=p.z-clamp(p.z-a.z,-.26,.26);
+   spring('x',targetX,portrait?19:14,dt);
+   spring('z',targetZ,20,dt);
+   spring('y',ground+.27*max(0,p.y-ground-.32),11,dt);
+   // Only course landmarks can change the distance to the action.
+   const d=-a.z,relay=g.course.relayD||150;
+   const wide=max(smooth((21-abs(d-relay))/11),g.stage?0:smooth((27-abs(d-124))/11));
+   spring('wide',home?0:wide,8,dt);
+   spring('arena',home?0:smooth((d-246)/18),9,dt);
+   const arena=clamp(a.arena),span=portrait?1.1:1;
+   const h=(home?5.55:5.16+1.5*a.wide)*zoom;
+   const back=(home?6.6:7.26+1.92*a.wide)*zoom;
+   const at=home?1.4:2.23;
+   out.x=mix(a.x,portrait?a.x*.68:a.x*.26,arena);
+   out.z=mix(a.z+back, -264+(a.z+275)*.29,arena);
+   out.y=mix(a.y+h,17.65*span,arena);
+   out.tz=mix(a.z-at,-275+(a.z+275)*.29,arena);
+   out.ty=mix(a.y+.93,4.37,arena);
+   return out
+ }
+ return {step,reset}
 }
 
 ;
