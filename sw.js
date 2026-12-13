@@ -1,7 +1,7 @@
 // Revalidate the game on each visit. A running game is never interrupted.
 const home = self.registration.scope;
 const prefix = 'afterglow-riftbound-' + new URL(home).pathname + '-';
-const slot = prefix + 'b5b01398aed6';
+const slot = prefix + '03c66a83c180';
 const assets = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png']
   .map(path => new URL(path, home).href);
 const index = new URL('index.html', home).href;
